@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación Trimestral de Proveedores</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg glass-nav fixed-top">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="fa-solid fa-chart-line text-primary me-2"></i> EvalPro
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link active" id="tab-dashboard" href="#" onclick="showSection('dashboard')">Tablero</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" id="tab-proveedores" href="#" onclick="showSection('proveedores')">Proveedores</a>
+                    </li>
+                </ul>
+                <div class="d-flex">
+                    <button class="btn btn-outline-primary shadow-sm" onclick="document.getElementById('csvFileInput').click()">
+                        <i class="fa-solid fa-file-import me-2"></i> Cargar CSV
+                    </button>
+                    <input type="file" id="csvFileInput" accept=".csv" style="display: none;">
+                    <button class="btn btn-danger ms-2 shadow-sm" onclick="clearData()" title="Borrar todos los datos">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-5 pt-5 pb-5 main-content">
+        
+        <!-- DASHBOARD SECTION -->
+        <div id="section-dashboard" class="fade-in">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h2 class="fw-bold text-gradient">Visión General</h2>
+                    <p class="text-muted">Resumen del desempeño de los proveedores evaluados.</p>
+                </div>
+            </div>
+            
+            <div class="row g-4 mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card bg-glass-white border-0 shadow-sm rounded-4 p-4 text-center">
+                        <h6 class="text-muted mb-2">Total Proveedores</h6>
+                        <h2 class="fw-bold mb-0" id="stat-total">0</h2>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card bg-glass-green border-0 shadow-sm rounded-4 p-4 text-center">
+                        <h6 class="text-success mb-2"><i class="fa-solid fa-circle text-success me-1"></i> Excelentes (Verde)</h6>
+                        <h2 class="fw-bold text-success mb-0" id="stat-verde">0</h2>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card bg-glass-yellow border-0 shadow-sm rounded-4 p-4 text-center">
+                        <h6 class="text-warning mb-2"><i class="fa-solid fa-circle text-warning me-1"></i> Regulares (Amarillo)</h6>
+                        <h2 class="fw-bold text-warning mb-0" id="stat-amarillo">0</h2>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card bg-glass-red border-0 shadow-sm rounded-4 p-4 text-center">
+                        <h6 class="text-danger mb-2"><i class="fa-solid fa-circle text-danger me-1"></i> Críticos (Rojo)</h6>
+                        <h2 class="fw-bold text-danger mb-0" id="stat-rojo">0</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-8">
+                    <div class="card shadow-sm border-0 rounded-4 h-100 p-3">
+                        <div class="card-body">
+                            <h5 class="card-title fw-semibold mb-4">Desempeño Promedio por Categoría</h5>
+                            <div style="height: 300px;">
+                                <canvas id="radarChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 rounded-4 h-100 p-3">
+                        <div class="card-body">
+                            <h5 class="card-title fw-semibold mb-4">Distribución del Semáforo</h5>
+                            <div style="height: 250px;" class="d-flex justify-content-center">
+                                <canvas id="doughnutChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROVEEDORES SECTION -->
+        <div id="section-proveedores" class="fade-in d-none">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold text-gradient">Directorio de Proveedores</h2>
+                    <p class="text-muted">Gestiona y evalúa el desempeño de cada proveedor.</p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 custom-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Nombre</th>
+                                    <th>Correo</th>
+                                    <th class="text-center">Score</th>
+                                    <th class="text-center">Semáforo</th>
+                                    <th class="text-end pe-4">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="proveedoresTableBody">
+                                <!-- Filas dinámicas -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="emptyState" class="text-center p-5 d-none">
+                        <img src="https://cdn-icons-png.flaticon.com/512/7486/7486744.png" alt="No data" width="120" class="mb-3 opacity-50">
+                        <h5 class="text-muted">No hay proveedores cargados</h5>
+                        <p class="text-muted small">Haz clic en "Cargar CSV" en la parte superior para importar tu lista.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modal de Evaluación -->
+    <div class="modal fade" id="evalModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold" id="evalModalLabel">Evaluar Proveedor</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted mb-4">Califica del 1 al 5 las siguientes áreas para <strong id="evalProvName" class="text-dark"></strong>.</p>
+                    <input type="hidden" id="evalProvId">
+                    
+                    <!-- Calidad 35% -->
+                    <div class="mb-3">
+                        <label class="form-label d-flex justify-content-between">
+                            <span>Calidad (35%)</span>
+                            <span class="badge bg-primary rounded-pill val-display" id="val-calidad">3</span>
+                        </label>
+                        <input type="range" class="form-range custom-range" min="1" max="5" step="1" id="r-calidad" value="3" oninput="updateVal('calidad')">
+                    </div>
+                    
+                    <!-- Entrega 35% -->
+                    <div class="mb-3">
+                        <label class="form-label d-flex justify-content-between">
+                            <span>Entrega (35%)</span>
+                            <span class="badge bg-primary rounded-pill val-display" id="val-entrega">3</span>
+                        </label>
+                        <input type="range" class="form-range custom-range" min="1" max="5" step="1" id="r-entrega" value="3" oninput="updateVal('entrega')">
+                    </div>
+                    
+                    <!-- Costo 15% -->
+                    <div class="mb-3">
+                        <label class="form-label d-flex justify-content-between">
+                            <span>Costo (15%)</span>
+                            <span class="badge bg-primary rounded-pill val-display" id="val-costo">3</span>
+                        </label>
+                        <input type="range" class="form-range custom-range" min="1" max="5" step="1" id="r-costo" value="3" oninput="updateVal('costo')">
+                    </div>
+
+                    <!-- Servicio 15% -->
+                    <div class="mb-4">
+                        <label class="form-label d-flex justify-content-between">
+                            <span>Servicio (15%)</span>
+                            <span class="badge bg-primary rounded-pill val-display" id="val-servicio">3</span>
+                        </label>
+                        <input type="range" class="form-range custom-range" min="1" max="5" step="1" id="r-servicio" value="3" oninput="updateVal('servicio')">
+                    </div>
+
+                    <div class="p-3 bg-light rounded-3 d-flex justify-content-between align-items-center">
+                        <span class="fw-semibold">Resultado Proyectado:</span>
+                        <h4 class="mb-0 fw-bold" id="evalResult">60%</h4>
+                    </div>
+
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="saveEvaluation()">Guardar Evaluación</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SweetAlert para notificaciones bonitas -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="app.js"></script>
+</body>
+</html>
